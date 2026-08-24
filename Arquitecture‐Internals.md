@@ -11,7 +11,7 @@ Vessel aísla los recursos del sistema operativo invocando `sys_clone` a través
 *   **`CLONE_NEWPID`:** El proceso hijo se convierte en el PID 1 de su propio árbol de tareas. Todas las llamadas de introspección (`/proc`) quedan confinadas a sus subprocesos dependientes.
 *   **`CLONE_NEWNS` (Mount):** Crea una tabla de montajes privada. Para evitar que las operaciones de montaje se propaguen al anfitrión, Vessel convierte recursivamente la raíz a privada (`MS_REC | MS_PRIVATE`)}.
 *   **`CLONE_NEWNET`:** Desvincula al contenedor de las interfaces de red del host, otorgándole una interfaz de loopback `lo` aislada y un extremo de par virtual `veth` (`eth0`).
-*   **`CLONE_NEWUTS`:** Permite asignar un hostname independiente (`minidocker`/`vessel`) sin alterar el nombre de red de la máquina anfitriona[cite: 1, 2, 3].
+*   **`CLONE_NEWUTS`:** Permite asignar un hostname independiente (`minidocker`/`vessel`) sin alterar el nombre de red de la máquina anfitriona.
 *   **`CLONE_NEWIPC`:** Confinamiento estricto de semáforos POSIX/SysV, colas de mensajes y segmentos de memoria compartida.
 
 ### Sincronización Padre-Hijo con Unix Pipes
@@ -57,7 +57,7 @@ Vessel aprovecha la jerarquía unificada de **cgroups v2** montada en `/sys/fs/c
 
 ## 4. Almacenamiento Copy-on-Write (OverlayFS)
 
-El driver de almacenamiento monta un sistema de archivos apilado para evitar duplicación de datos en disco[cite: 1, 2]:
+El driver de almacenamiento monta un sistema de archivos apilado para evitar duplicación de datos en discord:
 
 *   **`lowerdir`:** Capa base inmutable de solo lectura (ej. rootfs de Alpine o Ubuntu).
 *   **`upperdir`:** Capa de lectura/escritura exclusiva del contenedor donde se guardan las modificaciones locales (`/var/lib/minidocker/containers/<ID>/upper`).
