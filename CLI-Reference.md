@@ -9,9 +9,9 @@ Esta sección contiene el catálogo exhaustivo de subcomandos, banderas (*flags*
 ### `vessel run`
 Crea e inicializa inmediatamente un nuevo contenedor aislado dentro de sus propios namespaces y cgroups v2.
 
----
+```Bash 
 sudo ./vessel run [FLAGS] <IMAGEN> [COMANDO] [ARGUMENTOS...]
----
+```
 
 #### Banderas disponibles:
 | Flag | Shorthand | Tipo | Por Defecto | Descripción |
@@ -28,9 +28,9 @@ sudo ./vessel run [FLAGS] <IMAGEN> [COMANDO] [ARGUMENTOS...]
 ### `vessel start`
 Arranca un contenedor previamente creado o detenido, conservando las capas de OverlayFS y su configuración de red.
 
----
+```bash
 sudo ./vessel start [FLAGS] <ID_o_Nombre>
----
+```
 
 #### Banderas disponibles:
 | Flag | Shorthand | Tipo | Por Defecto | Descripción |
@@ -42,27 +42,25 @@ sudo ./vessel start [FLAGS] <ID_o_Nombre>
 ### `vessel stop`
 Envía la señal de detención atómica al contenedor y limpia los subprocesos inscritos en su jerarquía de control groups.
 
----
+```bash
 sudo ./vessel stop <ID_o_Nombre>
----
-
+```
 ---
 
 ### `vessel rm`
 Elimina un contenedor detenido, desmonta sus capas de OverlayFS y purga los metadatos en disco.
 
----
+```bash
 sudo ./vessel rm <ID_o_Nombre>
----
-
+```
 ---
 
 ### `vessel ps`
 Lista los contenedores registrados en el sistema, mostrando su ID, nombre, imagen, estado, IP y mapeos de red.
 
----
+```bash
 sudo ./vessel ps [FLAGS]
----
+```
 
 #### Banderas disponibles:
 | Flag | Shorthand | Tipo | Por Defecto | Descripción |
@@ -77,27 +75,27 @@ sudo ./vessel ps [FLAGS]
 ### `vessel exec`
 Inyecta dinámicamente un nuevo proceso dentro de los namespaces (`pid`, `net`, `mnt`, `ipc`, `uts`) de un contenedor en ejecución mediante la llamada al sistema `unix.Setns`.
 
----
+```bash
 sudo ./vessel exec [FLAGS] <ID_o_Nombre> <COMANDO> [ARGUMENTOS...]
----
+```
 
 #### Ejemplo de uso:
----
+```bash
 # Abrir una shell interactiva dentro de un contenedor en ejecución
 sudo ./vessel exec mi_servidor /bin/sh
 
 # Ejecutar un comando puntual dentro del namespace de red y filesystem del contenedor
 sudo ./vessel exec database mysql -u root -p
----
+```
 
 ---
 
 ### `vessel logs`
 Realiza la lectura y volcado de las salidas estándar (`stdout`) y de errores (`stderr`) capturadas del contenedor.
 
----
+```bash
 sudo ./vessel logs [FLAGS] <ID_o_Nombre>
----
+```bash
 
 #### Banderas disponibles:
 | Flag | Shorthand | Tipo | Por Defecto | Descripción |
@@ -112,9 +110,9 @@ sudo ./vessel logs [FLAGS] <ID_o_Nombre>
 ### `vessel compose up`
 Parsea un archivo declarativo YAML, crea los puentes virtuales aislados (`Linux Bridges`), configura subredes con sus servidores DNS embebidos e inicializa los servicios declarados.
 
----
+```bash
 sudo ./vessel compose up [FLAGS]
----
+```
 
 #### Banderas disponibles:
 | Flag | Shorthand | Tipo | Por Defecto | Descripción |
@@ -126,9 +124,9 @@ sudo ./vessel compose up [FLAGS]
 ### `vessel compose down`
 Detiene ordenadamente los contenedores asociados al archivo Compose, desmonta sus sistemas de archivos y desmantela los bridges y reglas de enrutamiento creadas.
 
----
+```bash
 sudo ./vessel compose down [FLAGS]
----
+```
 
 #### Banderas disponibles:
 | Flag | Shorthand | Tipo | Por Defecto | Descripción |
@@ -142,9 +140,9 @@ sudo ./vessel compose down [FLAGS]
 ### `vessel network rm`
 Desmantela y elimina manualmente un switch virtual Linux Bridge (`br_<nombre>`) y purga sus reglas de reenvío NAT e IP Forwarding.
 
----
+```bash
 sudo ./vessel network rm <NETWORK_NAME>
----
+```
 
 ---
 
