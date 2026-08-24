@@ -8,7 +8,7 @@ Esta sección detalla el diseño y la implementación de la pila de red virtual 
 
 Vessel implementa un modelo de red basado en switches virtuales por software (**Linux Bridges**) e interfaces punto a punto (**veth pairs**). Cada red declarada (o la red por defecto `vessel0`) opera como un dominio de colisión y broadcast aislado en el host.
 
----
+```text 
 [ Host / WSL Root Network Namespace ]
    │
    ├── Linux Bridge (br_backend / 192.100.200.1/24)
@@ -18,7 +18,7 @@ Vessel implementa un modelo de red basado en switches virtuales por software (**
    ├── User-Space TCP Proxy (:3306 ──► 192.100.200.20:3306)
    ├── Embedded DNS Server (192.100.200.1:53)
    └── Reglas iptables (NAT / MASQUERADE hacia eth0 física del Host)
----
+```
 
 ---
 
@@ -47,20 +47,19 @@ Para permitir que los contenedores accedan a Internet sin comprometer el aislami
 
 ### A. Habilitación de Reenvío
 Se habilita el reenvío de paquetes en el kernel del host:
----
+```bash
 sysctl -w net.ipv4.ip_forward=1
 sysctl -w net.ipv4.conf.all.route_localnet=1
----
-
+```
 ### B. Salida a Internet (NAT / Masquerade)
 El tráfico originado en las subredes virtuales con destino a Internet se enmascara tras la IP pública o local del host:
----
+```bash
 iptables -t nat -A POSTROUTING -s 192.100.200.0/24 ! -o br_backend -j MASQUERADE
----
+```
 
 ### C. Aislamiento Estricto entre Redes de Compose
 Para evitar que un contenedor en `br_frontend` alcance a un contenedor en `br_backend`, se descartan los paquetes cruzados en la cadena `FORWARD`:
----
+```bash
 # Bloquear tráfico entre bridges de Compose (br_*)
 iptables -I FORWARD -i br_frontend -o br_+ ! -s 192.100.100.0/24 -j DROP
 iptables -I FORWARD -i br_frontend -o br_+ ! -d 192.100.100.0/24 -j DROP
@@ -68,8 +67,7 @@ iptables -I FORWARD -i br_frontend -o br_+ ! -d 192.100.100.0/24 -j DROP
 # Bloquear tráfico con el bridge por defecto
 iptables -I FORWARD -i br_frontend -o vessel0 -j DROP
 iptables -I FORWARD -i vessel0 -o br_frontend -j DROP
----
-
+```
 ---
 
 ## 4. Publicación de Puertos (User-Space TCP Proxy)
@@ -91,10 +89,11 @@ Para permitir el descubrimiento de servicios por nombre (`ping db`, `mysql -h da
 * **Listener UDP:** Se ejecuta en el puerto 53 del Gateway de cada bridge (ej. `192.100.200.1:53`).
 * **Tabla de Registros:** Mantiene un mapa sincronizado en memoria (`map[string]string`) que asocia nombres de contenedores, IDs y alias del archivo Compose con sus direcciones IP.
 * **Configuración del Contenedor:** Al iniciar, se inyecta la IP del Gateway en `/etc/resolv.conf`:
-  ---
+```bash
   nameserver 192.100.200.1
   nameserver 8.8.8.8
-  ---
+```
+
 * **Resolución Recursiva (Fallback):** Si una consulta no coincide con un contenedor local (ej. `google.com`), el servidor reenvía la petición mediante UDP a los servidores DNS públicos (`8.8.8.8:53`).
 
 ---
